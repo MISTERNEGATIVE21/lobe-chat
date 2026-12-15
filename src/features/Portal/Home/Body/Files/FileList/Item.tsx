@@ -1,14 +1,13 @@
-import { Typography } from 'antd';
-import { createStyles } from 'antd-style';
+import { type ChatFileItem } from '@lobechat/types';
+import { createStaticStyles, Flexbox, Text } from '@lobehub/ui';
 import { memo } from 'react';
-import { Flexbox } from 'react-layout-kit';
 
 import FileIcon from '@/components/FileIcon';
 import { useChatStore } from '@/store/chat';
-import { ChatFileItem } from '@/types/message';
+import { densityVars } from '@/styles/densityVars';
 import { formatSize } from '@/utils/format';
 
-const useStyles = createStyles(({ css, token }) => ({
+const styles = createStaticStyles(({ css, cssVar }) => ({
   container: css`
     cursor: pointer;
 
@@ -16,35 +15,34 @@ const useStyles = createStyles(({ css, token }) => ({
 
     max-width: 420px;
     padding-block: 8px;
-    padding-inline: 12px;
+    padding-inline: ${densityVars.contentGap};
     border-radius: 8px;
 
-    background: ${token.colorFillTertiary};
+    background: ${cssVar.colorFillTertiary};
 
     &:hover {
-      background: ${token.colorFillSecondary};
+      background: ${cssVar.colorFillSecondary};
     }
   `,
 }));
 
 const FileItem = memo<ChatFileItem>(({ name, fileType, size, id }) => {
-  const { styles } = useStyles();
   const openFilePreview = useChatStore((s) => s.openFilePreview);
 
   return (
     <Flexbox
+      horizontal
       align={'center'}
       className={styles.container}
       gap={8}
-      horizontal
       onClick={() => {
         openFilePreview({ fileId: id });
       }}
     >
       <FileIcon fileName={name} fileType={fileType} />
       <Flexbox>
-        <Typography.Text ellipsis={{ tooltip: true }}>{name}</Typography.Text>
-        <Typography.Text type={'secondary'}>{formatSize(size)}</Typography.Text>
+        <Text ellipsis={{ tooltip: true }}>{name}</Text>
+        <Text type={'secondary'}>{formatSize(size)}</Text>
       </Flexbox>
     </Flexbox>
   );

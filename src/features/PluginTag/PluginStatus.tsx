@@ -1,10 +1,8 @@
-import { ActionIcon, Button, Tag } from '@lobehub/ui';
-import { Badge } from 'antd';
+import { ActionIcon, Badge, Button, Flexbox, Tag, Text } from '@lobehub/ui';
 import isEqual from 'fast-deep-equal';
-import { LucideRotateCw, LucideTrash2, RotateCwIcon } from 'lucide-react';
+import { LucideTrash2 } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Flexbox } from 'react-layout-kit';
 
 import ManifestPreviewer from '@/components/ManifestPreviewer';
 import { useAgentStore } from '@/store/agent';
@@ -17,11 +15,11 @@ interface PluginStatusProps {
   title?: string;
 }
 const PluginStatus = memo<PluginStatusProps>(({ title, id, deprecated }) => {
-  const { t } = useTranslation('common');
-  const [status, isCustom, reinstallCustomPlugin] = useToolStore((s) => [
+  const { t } = useTranslation();
+  const [status, installError, isCustom] = useToolStore((s) => [
     toolSelectors.getManifestLoadingStatus(id)(s),
+    toolSelectors.getPluginInstallError(id)(s),
     customPluginSelectors.isCustomPlugin(id)(s),
-    s.reinstallCustomPlugin,
   ]);
 
   const manifest = useToolStore(toolSelectors.getManifestById(id), isEqual);
@@ -34,16 +32,7 @@ const PluginStatus = memo<PluginStatusProps>(({ title, id, deprecated }) => {
         return <Badge color={'blue'} status={'processing'} />;
       }
       case 'error': {
-        return (
-          <ActionIcon
-            icon={LucideRotateCw}
-            onClick={() => {
-              reinstallCustomPlugin(id);
-            }}
-            size={'small'}
-            title={t('retry')}
-          />
-        );
+        return <Badge status={'error'} />;
       }
 
       default:
@@ -54,50 +43,50 @@ const PluginStatus = memo<PluginStatusProps>(({ title, id, deprecated }) => {
   }, [status]);
 
   const tag =
-    // 废弃标签
+    // Deprecated tag
     deprecated ? (
-      <Tag bordered={false} color={'red'} style={{ marginRight: 0 }}>
+      <Tag color={'red'} style={{ marginRight: 0 }} variant={'filled'}>
         {t('list.item.deprecated.title', { ns: 'plugin' })}
       </Tag>
-    ) : // 自定义标签
+    ) : // Custom tag
     isCustom ? (
-      <Tag bordered={false} color={'gold'}>
+      <Tag color={'gold'} variant={'filled'}>
         {t('list.item.local.title', { ns: 'plugin' })}
       </Tag>
     ) : null;
 
   return (
-    <Flexbox gap={12} horizontal justify={'space-between'}>
-      <Flexbox align={'center'} gap={8} horizontal>
-        {title || id}
-        {tag}
+    <Flexbox horizontal align={'flex-start'} gap={12} justify={'space-between'}>
+      <Flexbox gap={2}>
+        <Flexbox horizontal align={'center'} gap={8}>
+          {title || id}
+          {tag}
+        </Flexbox>
+        {installError ? (
+          <Text fontSize={12} type={'danger'}>
+            {t(`error.${installError.message}`, {
+              defaultValue: installError.cause,
+              error: installError.cause,
+              ns: 'plugin',
+            })}
+          </Text>
+        ) : null}
       </Flexbox>
 
       {deprecated ? (
         <ActionIcon
           icon={LucideTrash2}
+          size={'small'}
+          title={t('plugin.clearDeprecated', { ns: 'setting' })}
           onClick={(e) => {
             e.stopPropagation();
             removePlugin(id);
           }}
-          size={'small'}
-          title={t('plugin.clearDeprecated', { ns: 'setting' })}
         />
       ) : (
-        <Flexbox align={'center'} horizontal>
-          {isCustom ? (
-            <ActionIcon
-              icon={RotateCwIcon}
-              onClick={(e) => {
-                e.stopPropagation();
-                reinstallCustomPlugin(id);
-              }}
-              size={'small'}
-              title={t('dev.meta.manifest.refresh', { ns: 'plugin' })}
-            />
-          ) : null}
+        <Flexbox horizontal align={'center'}>
           <ManifestPreviewer manifest={manifest || {}} trigger={'hover'}>
-            <Button icon={renderStatus} size={'small'} type={'text'} />
+            <Button icon={renderStatus} size={'small'} variant={'ghost'} />
           </ManifestPreviewer>
         </Flexbox>
       )}

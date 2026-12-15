@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { BlockedPageError } from '../../utils/errorType';
+import * as withTimeoutModule from '../../utils/withTimeout';
 import { browserless } from '../browserless';
+
+// Mock withTimeout to just call the factory function directly (bypassing real timeout)
+vi.spyOn(withTimeoutModule, 'withTimeout').mockImplementation((fn) =>
+  fn(new AbortController().signal),
+);
 
 describe('browserless', () => {
   it('should throw BrowserlessInitError when env vars not set', async () => {
@@ -16,17 +23,22 @@ describe('browserless', () => {
     process.env = originalEnv;
   });
 
-  it('should return undefined on fetch error', async () => {
+  it('should throw NetworkConnectionError on fetch failed', async () => {
     process.env.BROWSERLESS_TOKEN = 'test-token';
-    global.fetch = vi.fn().mockRejectedValue(new Error('Fetch error'));
+    global.fetch = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
 
-    const result = await browserless('https://example.com', { filterOptions: {} });
-    expect(result).toBeUndefined();
+    const { NetworkConnectionError } = await import('../../utils/errorType');
+    await expect(browserless('https://example.com', { filterOptions: {} })).rejects.toThrow(
+      NetworkConnectionError,
+    );
   });
 
   it('should return undefined when content is empty', async () => {
     process.env.BROWSERLESS_TOKEN = 'test-token';
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
       text: vi.fn().mockResolvedValue('<html></html>'),
     } as any);
 
@@ -34,19 +46,42 @@ describe('browserless', () => {
     expect(result).toBeUndefined();
   });
 
-  it('should return undefined when title is "Just a moment..."', async () => {
+  it.each([
+    [
+      'a full-length challenge page',
+      '<p>This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot.</p>',
+    ],
+    [
+      'a challenge page shorter than the minimum length',
+      '<p>Enable JavaScript and cookies to continue</p>',
+    ],
+    ['a challenge page with an empty body', ''],
+  ])('should throw BlockedPageError for %s', async (_, body) => {
     process.env.BROWSERLESS_TOKEN = 'test-token';
     global.fetch = vi.fn().mockResolvedValue({
-      text: vi.fn().mockResolvedValue('<html><title>Just a moment...</title></html>'),
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      text: vi
+        .fn()
+        .mockResolvedValue(
+          `<html><head><title>Just a moment...</title></head><body>${body}</body></html>`,
+        ),
     } as any);
 
-    const result = await browserless('https://example.com', { filterOptions: {} });
-    expect(result).toBeUndefined();
+    await expect(browserless('https://example.com', { filterOptions: {} })).rejects.toThrow(
+      BlockedPageError,
+    );
   });
 
   it('should return crawl result on successful fetch', async () => {
     process.env.BROWSERLESS_TOKEN = 'test-token';
+    const longContent =
+      'This is a test paragraph with enough content to pass the length check. '.repeat(3);
     global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
       text: vi.fn().mockResolvedValue(`
         <html>
           <head>
@@ -54,7 +89,7 @@ describe('browserless', () => {
             <meta name="description" content="Test Description">
           </head>
           <body>
-            <h1>Test Content</h1>
+            <p>${longContent}</p>
           </body>
         </html>
       `),
@@ -76,6 +111,9 @@ describe('browserless', () => {
   it('should include rejectRequestPattern in request payload', async () => {
     process.env.BROWSERLESS_TOKEN = 'test-token';
     const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
       text: vi.fn().mockResolvedValue('<html><title>Test</title></html>'),
     });
     global.fetch = fetchMock;
@@ -90,9 +128,7 @@ describe('browserless', () => {
 
   it('should allow requests to permitted file types', async () => {
     const allowedExtensions = ['html', 'css', 'js', 'json', 'xml', 'webmanifest', 'txt', 'md'];
-    const pattern = new RegExp(
-      '.*\\.(?!(html|css|js|json|xml|webmanifest|txt|md)(\\?|#|$))[\\w-]+(?:[\\?#].*)?$',
-    );
+    const pattern = /.*\.(?!(html|css|js|json|xml|webmanifest|txt|md)(\?|#|$))[\w-]+(?:[?#].*)?$/;
 
     allowedExtensions.forEach((ext) => {
       expect(`file.${ext}`).not.toMatch(pattern);
@@ -103,9 +139,7 @@ describe('browserless', () => {
 
   it('should reject requests to non-permitted file types', async () => {
     const rejectedExtensions = ['jpg', 'png', 'gif', 'pdf', 'doc', 'mp4', 'wav'];
-    const pattern = new RegExp(
-      '.*\\.(?!(html|css|js|json|xml|webmanifest|txt|md)(\\?|#|$))[\\w-]+(?:[\\?#].*)?$',
-    );
+    const pattern = /.*\.(?!(html|css|js|json|xml|webmanifest|txt|md)(\?|#|$))[\w-]+(?:[?#].*)?$/;
 
     rejectedExtensions.forEach((ext) => {
       expect(`file.${ext}`).toMatch(pattern);
@@ -114,14 +148,16 @@ describe('browserless', () => {
     });
   });
 
-  it('should use correct URL when BROWSERLESS_URL is provided', async () => {
-    const customUrl = 'https://custom.browserless.io';
+  it('should call fetch with the base URL and content path', async () => {
     const originalEnv = { ...process.env };
     process.env.BROWSERLESS_TOKEN = 'test-token';
-    process.env.BROWSERLESS_URL = customUrl;
     global.fetch = vi.fn().mockImplementation((url) => {
-      expect(url).toContain(customUrl);
+      // BASE_URL is captured at module load time, so we verify fetch is called with /content path
+      expect(url).toContain('/content');
       return Promise.resolve({
+        ok: true,
+        status: 200,
+        statusText: 'OK',
         text: () => Promise.resolve('<html><title>Test</title></html>'),
       });
     });

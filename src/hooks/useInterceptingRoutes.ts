@@ -1,29 +1,22 @@
-import { useMemo } from 'react';
-import urlJoin from 'url-join';
+import { useCallback } from 'react';
 
-import { INBOX_SESSION_ID } from '@/const/session';
-import { isDeprecatedEdition } from '@/const/version';
-import { useIsMobile } from '@/hooks/useIsMobile';
-import { useQueryRoute } from '@/hooks/useQueryRoute';
+import { buildAgentProfileTabPath } from '@/features/AgentProfileTabs/tabOptions';
+import { useWorkspaceAwareNavigate } from '@/features/Workspace/useWorkspaceAwareNavigate';
 import { useAgentStore } from '@/store/agent';
-import { ChatSettingsTabs, SettingsTabs } from '@/store/global/initialState';
-import { useSessionStore } from '@/store/session';
+import { isMobileSurface } from '@/utils/mobileSurface';
 
-export const useOpenChatSettings = (tab: ChatSettingsTabs = ChatSettingsTabs.Meta) => {
-  const activeId = useSessionStore((s) => s.activeId);
+export const useOpenChatSettings = () => {
+  const activeAgentId = useAgentStore((s) => s.activeAgentId);
+  const navigate = useWorkspaceAwareNavigate();
 
-  const isMobile = useIsMobile();
-  const router = useQueryRoute();
+  return useCallback(() => {
+    if (!activeAgentId) return;
 
-  return useMemo(() => {
-    if (isDeprecatedEdition && activeId === INBOX_SESSION_ID) {
-      return () => router.push(urlJoin('/settings', SettingsTabs.Agent));
-    }
-
-    if (isMobile) return () => router.push('/chat/settings', { query: { session: activeId } });
-
-    return () => {
-      useAgentStore.setState({ showAgentSetting: true });
-    };
-  }, [activeId, router, tab, isMobile]);
+    // The mobile bundle keeps its own settings screen.
+    navigate(
+      isMobileSurface()
+        ? `/agent/${activeAgentId}/settings?showMobileWorkspace=true`
+        : buildAgentProfileTabPath(activeAgentId, 'opening'),
+    );
+  }, [activeAgentId, navigate]);
 };

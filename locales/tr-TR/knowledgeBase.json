@@ -1,32 +1,27 @@
 {
-  "addToKnowledgeBase": {
-    "addSuccess": "Dosya başarıyla eklendi, <1>hemen görüntüle</1>",
-    "confirm": "Ekle",
-    "id": {
-      "placeholder": "Eklenecek bilgi havuzunu seçin",
-      "required": "Lütfen bilgi havuzunu seçin",
-      "title": "Hedef bilgi havuzu"
-    },
-    "title": "Bilgi Havuzuna Ekle",
-    "totalFiles": "Seçilen {{count}} dosya"
-  },
-  "createNew": {
-    "confirm": "Yeni Oluştur",
-    "description": {
-      "placeholder": "Bilgi havuzu tanımı (isteğe bağlı)"
-    },
-    "formTitle": "Temel Bilgiler",
-    "name": {
-      "placeholder": "Bilgi havuzu adı",
-      "required": "Lütfen bilgi havuzu adını girin"
-    },
-    "title": "Yeni Bilgi Havuzu"
-  },
-  "tab": {
-    "evals": "Değerlendirme",
-    "files": "Belgeler",
-    "settings": "Ayarlar",
-    "testing": "Geri Çağırma Testi"
-  },
-  "title": "Bilgi Havuzu"
+  "addToKnowledgeBase.addSuccess": "Dosya başarıyla eklendi",
+  "addToKnowledgeBase.alreadyExists": "Bu dosya zaten bilgi tabanında",
+  "addToKnowledgeBase.confirm": "Ekle",
+  "addToKnowledgeBase.error": "Dosya bilgi tabanına eklenemedi",
+  "addToKnowledgeBase.id.placeholder": "Eklemek istediğiniz bilgi tabanını seçin",
+  "addToKnowledgeBase.id.required": "Lütfen bir bilgi tabanı seçin",
+  "addToKnowledgeBase.id.title": "Hedef Bilgi Tabanı",
+  "addToKnowledgeBase.title": "Bilgi Tabanına Ekle",
+  "addToKnowledgeBase.totalFiles": "{{count}} dosya seçildi",
+  "createNew.confirm": "Yeni Oluştur",
+  "createNew.cover.label": "Kapak",
+  "createNew.description.label": "Kütüphane Açıklaması (İsteğe Bağlı)",
+  "createNew.description.placeholder": "Açıklama, LLM'nin kütüphanenizi daha iyi anlamasına yardımcı olur",
+  "createNew.edit.confirm": "Değişiklikleri Kaydet",
+  "createNew.edit.title": "Bilgi Tabanını Düzenle",
+  "createNew.formTitle": "Temel Bilgiler",
+  "createNew.name.placeholder": "Bilgi tabanı adı",
+  "createNew.name.required": "Lütfen bir bilgi tabanı adı girin",
+  "createNew.title": "Yeni Bilgi Tabanı Oluştur",
+  "moveToKnowledgeBase.error": "Dosya bilgi tabanına taşınamadı",
+  "moveToKnowledgeBase.success": "Dosya başarıyla taşındı",
+  "tab.evals": "Değerlendirmeler",
+  "tab.files": "Dosyalar",
+  "tab.settings": "Ayarlar",
+  "tab.testing": "Hatırlama Testi"
 }

@@ -1,7 +1,10 @@
 import { revalidateTag } from 'next/cache';
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export const GET = async (request: NextRequest) => {
+import { withNoStore } from '@/app/(backend)/middleware/cacheControl';
+
+const revalidate = async (request: NextRequest) => {
   if (!process.env.REVALIDATE_SECRET) {
     return NextResponse.json('REVALIDATE_SECRET is not set', { status: 501 });
   }
@@ -18,7 +21,9 @@ export const GET = async (request: NextRequest) => {
     return NextResponse.json('tag query parameter is required', { status: 400 });
   }
 
-  revalidateTag(tag);
+  revalidateTag(tag, 'max');
 
   return Response.json({ now: Date.now(), revalidated: true });
 };
+
+export const GET = async (request: NextRequest) => withNoStore(await revalidate(request));

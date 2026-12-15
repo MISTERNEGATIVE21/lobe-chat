@@ -1,18 +1,24 @@
 {
-  "actions": {
-    "followOnX": "Obserwuj nas na X",
-    "subscribeToUpdates": "Subskrybuj aktualizacje",
-    "versions": "Szczegóły wersji"
-  },
-  "addedWhileAway": "W czasie Twojej nieobecności wprowadziliśmy nowe funkcje.",
+  "actions.followOnX": "Obserwuj nas na X",
+  "actions.subscribeToUpdates": "Zapisz się na aktualizacje",
+  "actions.versions": "Szczegóły wersji",
+  "addedWhileAway": "Wprowadziliśmy nowe funkcje podczas Twojej nieobecności.",
   "allChangelog": "Zobacz wszystkie dzienniki zmian",
-  "description": "Na bieżąco śledź nowe funkcje i ulepszenia {{appName}}",
-  "pagination": {
-    "next": "Następna strona",
-    "older": "Zobacz wcześniejsze zmiany"
-  },
+  "description": "Bądź na bieżąco z nowymi funkcjami i ulepszeniami w {{appName}}",
+  "pagination.next": "Następna strona",
+  "pagination.older": "Zobacz wcześniejsze zmiany",
   "readDetails": "Przeczytaj szczegóły",
   "title": "Dziennik zmian",
   "versionDetails": "Szczegóły wersji",
-  "welcomeBack": "Witaj z powrotem!"
+  "welcomeBack": "Witamy ponownie!",
+  "whatsNew.compactDensity.desc": "Listy, menu i panele mają teraz mniejsze odstępy, więc na ekranie mieści się więcej. Możesz w każdej chwili wrócić do poprzedniego układu w Ustawienia › Wygląd.",
+  "whatsNew.compactDensity.setting": "Kompaktowy interfejs",
+  "whatsNew.compactDensity.settingHint": "Wyłącz, aby wrócić do luźniejszych odstępów",
+  "whatsNew.compactDensity.title": "Domyślnie bardziej kompaktowy interfejs",
+  "whatsNew.done": "Rozumiem",
+  "whatsNew.eyebrow": "Co nowego",
+  "whatsNew.eyebrowStep": "Co nowego · {{current}} / {{total}}",
+  "whatsNew.next": "Dalej",
+  "whatsNew.prev": "Wstecz",
+  "whatsNew.skip": "Pomiń"
 }

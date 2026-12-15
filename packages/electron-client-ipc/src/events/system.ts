@@ -1,15 +1,26 @@
-import { ElectronAppState } from '../types';
+import type {
+  ElectronAppState,
+  GuidedPermission,
+  PermissionGuideStatus,
+  ThemeAppearance,
+  ThemeMode,
+} from '../types';
 
-export interface SystemDispatchEvents {
-  checkSystemAccessibility: () => boolean | undefined;
-  closeWindow: () => void;
-  getDesktopAppState: () => ElectronAppState;
-  maximizeWindow: () => void;
-  minimizeWindow: () => void;
-  openExternalLink: (url: string) => void;
+export interface SystemBroadcastEvents {
   /**
-   * 更新应用语言设置
-   * @param locale 语言设置
+   * Fired when a piece of the app state changes after boot (e.g. the user
+   * switches the Windows shell in settings). Carries only the changed fields;
+   * the renderer merges them into its app-state copy and the agent context.
    */
-  updateLocale: (locale: string) => { success: boolean };
+  appStateUpdated: (data: Partial<ElectronAppState>) => void;
+  localeChanged: (data: { locale: string }) => void;
+  permissionGuideChanged: (data: {
+    permission: GuidedPermission;
+    status: PermissionGuideStatus;
+  }) => void;
+  systemThemeChanged: (data: { themeMode: ThemeAppearance }) => void;
+  themeChanged: (data: { themeMode: ThemeMode }) => void;
+  windowFocused: () => void;
+  windowFullscreenChanged: (data: { isFullScreen: boolean }) => void;
+  windowVisibilityChanged: (data: { visible: boolean }) => void;
 }

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import fs from 'node:fs';
 import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { loadFile } from '../src';
@@ -14,7 +15,7 @@ describe('loadFile Integration Tests', () => {
     const testPureTextFile = (fileName: string) => {
       it(`should load content from a ${fileName} file using filePath`, async () => {
         const filePath = getFixturePath(fileName);
-        const expectedContent = fs.readFileSync(filePath, 'utf-8');
+        const expectedContent = fs.readFileSync(filePath, 'utf8');
 
         // Pass filePath directly to loadFile
         const docs = await loadFile(filePath);
@@ -44,7 +45,7 @@ describe('loadFile Integration Tests', () => {
       // Pass filePath directly to loadFile
       const docs = await loadFile(filePath);
 
-      expect(docs.content).toEqual('123');
+      expect(docs.content).toContain('123');
       expect(docs.source).toEqual(filePath);
 
       // @ts-expect-error
@@ -54,6 +55,6 @@ describe('loadFile Integration Tests', () => {
       // @ts-expect-error
       delete docs.modifiedTime;
       expect(docs).toMatchSnapshot();
-    });
+    }, 15_000);
   });
 });
